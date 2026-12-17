@@ -153,10 +153,22 @@ button,.row,.chip,.tile,.opt{touch-action:manipulation;-webkit-user-select:none;
 .f input,.f select,.in,.sbox input{font-size:16px}
 .ib,.seg button{min-height:40px}
 .chk{min-height:44px;align-items:center}
-@media(max-width:420px){.wrap{padding:0 12px}.chips{margin-inline:-12px;padding-inline:12px}.cc .ac{width:100%;margin-inline-start:0;justify-content:flex-end}.hero h1{font-size:1.45rem}}
+@media(max-width:420px){.wrap{padding:0 12px}.chips{margin-inline:-12px;padding-inline:12px}.hero h1{font-size:1.45rem}}
 @media(display-mode:standalone){footer{display:none}.top{padding-top:max(env(safe-area-inset-top,0px),6px)}}
 .ins{display:none;background:var(--soft);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-size:.88rem;line-height:1.8}
 .ins.on{display:block}.ins .btn{margin-top:6px}.ins .x{float:left;border:0;background:none;color:var(--mut);font-size:1.2rem;cursor:pointer}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;background:var(--soft);border-radius:14px;padding:8px 12px}
+.pr b{font-size:1.25rem;color:var(--ac);font-weight:800}.pr small{color:var(--mut)}.pr em{display:block;font-style:normal;color:var(--mut);font-size:.78rem;line-height:1.5}
+.btn.s2{padding:6px 14px;font-size:.88rem;white-space:nowrap}
+details.dt{margin-top:8px}details.dt summary{cursor:pointer;color:var(--ac);font-size:.88rem;font-weight:700;padding:4px 0;list-style:none}
+details.dt summary::-webkit-details-marker{display:none}details.dt summary::before{content:"▸ ";}details.dt[open] summary::before{content:"▾ "}
+.kbar{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--mut);margin:0 2px 10px;flex-wrap:wrap}
+.kbar select{height:36px;border-radius:10px;border:1px solid var(--bd);background:var(--card);padding:0 8px;font-size:.85rem;max-width:62%}.kbar a{color:var(--ac)}
+.sg{background:var(--soft);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.9rem}
+.ck{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:8px 12px;margin-bottom:6px;font-size:.88rem;line-height:1.8;background:var(--card);border:1px solid var(--bd)}
+.ck.err{background:var(--badbg);border-color:var(--bad)}.ck.ok{background:var(--okbg);border-color:var(--ok)}.ck.warn{background:color-mix(in srgb,var(--hi) 30%,var(--card))}
+.fab{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:29;background:var(--ac);color:var(--ac-tx);border:0;border-radius:99px;padding:8px 20px;font-weight:700;box-shadow:0 8px 24px rgba(40,25,110,.3);cursor:pointer;gap:6px;align-items:center}
+.toast{bottom:calc(150px + env(safe-area-inset-bottom,0px)) !important}
 </style>
 </head>
 <body>
@@ -167,6 +179,7 @@ button,.row,.chip,.tile,.opt{touch-action:manipulation;-webkit-user-select:none;
 <div class="wrap"><main id="v"></main>
 <footer id="ft">داده‌ها از کتاب ارزش نسبی ۱۴۰۵ (ویرایش چهارم) — تقسیم‌بندی اعضای بدن غیررسمی است — برای موارد حساس با متن رسمی کتاب و ابلاغیه تطبیق دهید</footer></div>
 <div class="nav"><div class="bar" id="nav"></div></div>
+<button class="fab" id="fab" onclick="go('tools/inv')" style="display:none"><span></span> ‹</button>
 <div class="toast" id="ts"></div>
 
 <script>
@@ -210,11 +223,32 @@ function toast(t){const d=$('#ts');d.textContent=t;d.style.display='block';clear
 function cp(c){try{navigator.clipboard.writeText(String(c));toast('کد '+c+' کپی شد')}catch(e){toast(String(c))}}
 function fav(c){FV.has(c)?FV.delete(c):FV.add(c);ls.set('fv',[...FV]);document.querySelectorAll('[data-fv="'+c+'"]').forEach(b=>b.textContent=FV.has(c)?'⭐':'☆');if(st.type=='fav'&&route.cur=='')runSearch()}
 /* ---------- code search ---------- */
-function findCodes(q,flt){const ts=toks(q);const L=[];for(let i=0;i<R.length;i++){if(flt&&!flt(R[i]))continue;let ok=true;for(const t of ts)if(!H[i].includes(t)){ok=false;break}if(ok){let s=0;const c=String(R[i][0]);if(ts.length==1&&c==ts[0])s=-2;else if(ts.length==1&&c.startsWith(ts[0]))s=-1;L.push([s,i])}}L.sort((a,b)=>a[0]-b[0]);return{ids:L.map(x=>x[1]),ts}}
+const SY=[['کیسه صفرا','کوله سیستکتومی','cholecyst'],['آپاندیس','آپاندکتومی','اپاندکتومی','appendec'],['فتق','هرنی','herni'],['لاپاراسکوپی','لاپاروسکوپی','laparoscop'],['سزارین','سیزارین','cesarean','caesarean'],['بواسیر','هموروئید','هموروید','hemorrhoid'],['سنگ کلیه','سنگ شکنی','لیتوتریپسی','نفرولیتوتومی','lithotrips','nephrolith'],['تیروئید','تیروئیدکتومی','thyroid'],['لوزه','لوزتین','تانسیلکتومی','tonsil'],['آب مروارید','کاتاراکت','cataract','فیکو'],['آندوسکوپی','اندوسکوپی','endoscop'],['کولونوسکوپی','colonoscop'],['سی تی','سی تی اسکن','توموگرافی','ct scan'],['ام آر آی','ام ار ای','ام ار آی','ام آر ای','mri','رزونانس مغناطیسی','ام آر'],['سونوگرافی','اولتراسوند','ultrasound'],['اکو','اکوکاردیوگرافی','echocardio'],['نوار قلب','الکتروکاردیوگرافی','ecg','ekg','electrocardio'],['آنژیوگرافی','آنژیوپلاستی','angiograph','angioplast'],['بای پس','bypass','cabg'],['پروستات','prostat'],['ختنه','circumcis'],['ستون فقرات','مهره','spine','vertebr','لامینکتومی'],['دیسک','دیسککتومی','disk','disc'],['بیوپسی','نمونه برداری','biops'],['زایمان','delivery','لیبر'],['رحم','هیسترکتومی','hysterect'],['تخمدان','ovar','اووفورکتومی'],['کیست','cyst'],['سرطان','کارسینوم','carcinoma','تومور','نئوپلاسم'],['بیهوشی','anesth','anaesth'],['شکستگی','fracture'],['سوختگی','burn'],['دیالیز','همودیالیز','dialysis'],['فیزیوتراپی','physical therap','توانبخشی'],['زانو','knee','آرتروسکوپی'],['شانه','shoulder'],['گوش','otitis','tympan'],['دندان','dental','دندانپزشکی'],['مثانه','cystoscop','سیستوسکوپی'],['پیوند','transplant'],['وازکتومی','وازکتومی','vasectom'],['واریس','varic','ورید'],['کمک جراح','assistant surgeon','دستیار جراح']];
+const SYN=SY.map(g=>g.map(nz)),HC=H.map(x=>x.replace(/ /g,''));let LIVE=null;
+const isNum=t=>/^[0-9.]+$/.test(t),has=(i,a)=>a.length<=2&&!isNum(a)?(' '+H[i]+' ').includes(' '+a+' '):H[i].includes(a);
+function parseQ(q){let n=' '+nz(q).trim()+' ';const sets=[];SYN.forEach(g=>{for(const t of g){if(t.length<2)continue;const k=' '+t+' ';if(n.includes(k)){if(!LIVE){LIVE=new Set();SYN.flat().forEach(a=>{if(H.some(h=>h.includes(a)))LIVE.add(a)})}sets.push(g.filter(a=>LIVE.has(a)||a==t));n=n.split(k).join(' ');break}}});toks(n).forEach(t=>sets.push([t]));return sets}
+function findCodes(q,flt){const ts0=toks(q),sets=parseQ(q),flat=[...new Set(sets.flat())],L=[];
+ for(let i=0;i<R.length;i++){if(flt&&!flt(R[i]))continue;if(sets.every(s=>s.some(a=>has(i,a)))){let sc=0;const c=String(R[i][0]);if(ts0.length==1&&c==ts0[0])sc=-2;else if(ts0.length==1&&c.startsWith(ts0[0]))sc=-1;else if(!ts0.every(t=>has(i,t)))sc=1;L.push([sc,i])}}
+ let extra=[];if(!L.length&&ts0.length>1){const j=ts0.join('');extra=[j];for(let i=0;i<R.length;i++)if((!flt||flt(R[i]))&&HC[i].includes(j))L.push([0,i])}
+ L.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);return{ids:L.map(x=>x[1]),ts:flat.length?flat.concat(extra):ts0}}
+/* غلط‌یاب: پیشنهاد «منظورتان…» */
+let VOC=null;
+function lev(a,b,mx){if(Math.abs(a.length-b.length)>mx)return mx+1;let p=[];for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));c[j]=v;if(v<mn)mn=v}if(mn>mx)return mx+1;p=c}return p[b.length]}
+function suggest(q){if(!VOC){const m=new Map();R.forEach(r=>{(nz(r[2]).match(/[\u0600-\u06ff]{4,}|[a-z]{5,}/g)||[]).forEach(w=>m.set(w,(m.get(w)||0)+1))});SYN.flat().forEach(w=>{if(w.length>=4&&!m.has(w))m.set(w,1)});VOC=[...m]}
+ let ch=false;const out=toks(q).map(t=>{if(t.length<4||/^[0-9]+$/.test(t)||H.some(h=>h.includes(t)))return t;const mx=t.length>=7?2:1;let best=null,bd=9,bf=0;for(const[w,f]of VOC){const d=lev(t,w,mx);if(d<=mx&&(d<bd||d==bd&&f>bf)){best=w;bd=d;bf=f}}if(best){ch=true;return best}return t});return ch?out.join(' '):null}
 const vf=v=>typeof v=='number'?fa(+v.toFixed(3)):esc(v);
-function card(i,ts){const r=R[i],f=r[1];return `<div class="card cc"><div class="tp"><span class="code" onclick="cp(${r[0]})">${r[0]}</span>${f?`<span class="tag" title="${FLL[f]||''}">${f} ${FL[f]||''}</span>`:''}<span class="tag">${CH[r[9]]||''}</span><span class="ac"><button class="btn s" onclick="toCalc(${r[0]})">محاسبه</button><button class="btn s" onclick="addB(${r[0]})">فاکتور +</button><button class="btn s" data-fv="${r[0]}" onclick="fav(${r[0]})">${FV.has(r[0])?'⭐':'☆'}</button></span></div>
-<div class="ds">${hl(r[2],ts)}</div>${r[3]?`<div class="nt">${hl(r[3],ts)}</div>`:''}
-<div class="vals"><div><b>${vf(r[4])}</b>ارزش کل</div><div><b>${vf(r[5])}</b>حرفه‌ای</div><div><b>${vf(r[6])}</b>فنی</div><div><b>${vf(r[7])}</b>پایه بیهوشی</div></div></div>`}
+function curK(r){const A=allP();let n=PC;if((r[1]||'').includes('#')&&/خصوصی/.test(PC)&&A['ویزیت سرپایی خصوصی ۱۴۰۵'])n='ویزیت سرپایی خصوصی ۱۴۰۵';const k=A[n]||{};return{kp:+k.kp||0,kt:+k.kt||0,n}}
+function addOns(i){const o=[];if(R[i][1].includes('+'))return o;for(let j=i+1;j<R.length&&o.length<4&&R[j][1].includes('+')&&R[j][9]==R[i][9];j++)o.push(R[j]);return o}
+function card(i,ts){const r=R[i],f=r[1],k=curK(r),txt=[r[4],r[5],r[6]].some(x=>typeof x!='number'),P=nm(r[5]),T=nm(r[6]),rl=Math.round(P*k.kp+T*k.kt),ao=addOns(i);
+ const price=txt?'<div class="pr"><div class="mut">ارزش این کد در شرح کتاب آمده</div></div>':(k.kp||k.kt)?`<div class="pr"><div><b>${fa(rl)}</b> <small>ریال</small><em>≈ ${fa(Math.round(rl/10))} تومان${f.includes('#')?' · ضریب ویژه':''}</em></div><button class="btn s2" onclick="addB(${r[0]})">+ فاکتور</button></div>`:`<div class="pr"><a href="#/tools/k" class="mut" style="color:var(--ac)">ضریب K را انتخاب کنید تا مبلغ دیده شود</a><button class="btn s2" onclick="addB(${r[0]})">+ فاکتور</button></div>`;
+ return `<div class="card cc"><div class="tp"><span class="code" onclick="cp(${r[0]})">${r[0]}</span><span class="tag">${CH[r[9]]||''}</span>${f?`<span class="tag" title="${FLL[f]||''}">${f} ${FL[f]||''}</span>`:''}${ao.length?'<span class="tag">دارای ضمیمه</span>':''}<span class="ac"><button class="btn s" data-fv="${r[0]}" onclick="fav(${r[0]})">${FV.has(r[0])?'⭐':'☆'}</button></span></div>
+<div class="ds">${hl(r[2],ts)}</div>${price}
+<details class="dt"><summary>جزئیات</summary>
+<div class="vals"><div><b>${vf(r[4])}</b>ارزش کل</div><div><b>${vf(r[5])}</b>حرفه‌ای</div><div><b>${vf(r[6])}</b>فنی</div><div><b>${vf(r[7])}</b>پایه بیهوشی</div></div>
+${T==0&&P>0&&k.kp?`<p class="mut">اگر داخل اتاق عمل انجام شود، ۴۰٪ جزء فنی اضافه می‌شود: ${fa(Math.round(P*k.kp+0.4*P*k.kt))} ریال</p>`:''}
+${r[3]?`<div class="nt">${hl(r[3],ts)}</div>`:''}
+${ao.length?`<div class="mut" style="margin-top:8px">ضمیمه‌های بعد از این کد (معمولاً در همان ناحیه؛ شرح کتاب را بخوانید):</div>${ao.map(a=>`<button class="chip" style="margin:4px 0 0 4px;white-space:normal;text-align:start" onclick="addB(${a[0]})">+ ${a[0]} ${esc(a[2].slice(0,45))}</button>`).join('')}`:''}
+<div style="margin-top:8px"><button class="btn s" onclick="toCalc(${r[0]})">محاسبه‌ی دقیق</button></div></details></div>`}
 function codeList(el,cnEl,o,lim){let n=lim||40;if(cnEl)cnEl.textContent=fa(o.ids.length)+' کد';const draw=()=>{if(!o.ids.length){el.innerHTML='<div class="empty">کدی پیدا نشد.<br>عبارت کوتاه‌تر یا خود کد را امتحان کنید.</div>';return}el.innerHTML=o.ids.slice(0,n).map(i=>card(i,o.ts)).join('')+(o.ids.length>n?'<button class="btn g w" id="more">نمایش بیشتر ('+fa(o.ids.length-n)+')</button>':'');const m=el.querySelector('#more');if(m)m.onclick=()=>{n+=40;draw()}};draw()}
 /* ---------- nav / router ---------- */
 const TABS=[['','جستجو',ICON.search],['book','کتاب',ICON.book],['learn','آموزش',ICON.learn],['tools','ابزار',ICON.calc]];
@@ -224,7 +258,7 @@ function route(scroll){const p=location.hash.replace(/^#\/?/,'').split('/');cons
  $('#nav').innerHTML=TABS.map(x=>`<button class="${x[0]==t?'on':''}" onclick="go('${x[0]}')">${x[2]}${x[1]}</button>`).join('');
  const v=$('#v');
  if(t=='book')vBook(v,p);else if(t=='learn')vLearn(v,p);else if(t=='tools')vTools(v,p);else vHome(v);
- if(scroll!==false)window.scrollTo(0,0)}
+ if(scroll!==false)window.scrollTo(0,0);updFab()}
 $('#brand').onclick=()=>go('');
 $('#tt').onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dark?'light':'dark';ls.set('th',d.dataset.theme)};
 {const t=ls.get('th',null);if(t)document.documentElement.dataset.theme=t}
@@ -238,6 +272,7 @@ var vHome=function(v){
  $('#qx').onclick=()=>{st.q='';q.value='';$('.sbox').classList.remove('has');q.focus();runSearch()};
  $('#tc').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;st.type=b.dataset.t;[...$('#tc').children].forEach(x=>x.classList.toggle('on',x===b));runSearch()};
  runSearch()}
+function kbarHTML(){const o=[...new Set([...Object.keys(PRES),...Object.keys(PF)])];return `<div class="kbar"><span>ضریب ریالی:</span><select id="kps">${o.map(k=>`<option ${k==PC?'selected':''}>${esc(k)}</option>`).join('')}</select><a href="#/tools/k">ویرایش</a></div>`}
 function runSearch(){
  const out=$('#res'),cf=$('#cf');if(!out)return;
  cf.innerHTML=st.type=='codes'||st.type=='all'&&st.q?`<div class="f"><select id="chs" class="in"><option value="">همه‌ی فصل‌های کدها</option>${Object.keys(CH).map(c=>`<option value="${c}" ${st.chap==c?'selected':''}>فصل ${fa(c)} — ${CH[c]}</option>`).join('')}</select></div>`:'';
@@ -253,8 +288,13 @@ function runSearch(){
   if(st.type=='learn'||ids.length){h+=`<div class="sec-t">${ICON.learn} از آموزش <span class="n">${fa(ids.length)} مورد</span></div>`;
    h+=ids.length?ids.slice(0,st.type=='all'?3:30).map(i=>lessonRow(i,snippet(i,ts,LP))).join(''):'<div class="empty">در آموزش پیدا نشد.</div>'}}
  if(wantC){const flt=r=>(st.chap===''||r[9]==st.chap)&&(st.type!='fav'||FV.has(r[0]));const o=findCodes(q,flt);
-  if(st.type=='all'&&!o.ids.length&&h){}else{h+=`<div class="sec-t">${ICON.star.replace('<svg','<svg style="width:18px;height:18px"')} کدهای خدمت <span class="n" id="cn"></span></div><div id="cl"></div>`}
-  out.innerHTML=h;const cl=$('#cl');if(cl)codeList(cl,$('#cn'),o,40);return}
+  if(st.type=='all'&&!o.ids.length&&h){out.innerHTML=h;return}
+  let sg='';if(q&&!o.ids.length){const s=suggest(q);if(s)sg=`<div class="sg">منظورتان این بود؟ <button class="chip" data-sg="${esc(s)}">${esc(s)}</button></div>`}
+  h+=`<div class="sec-t">${ICON.star.replace('<svg','<svg style="width:18px;height:18px"')} کدهای خدمت <span class="n" id="cn"></span></div>${kbarHTML()}${sg}<div id="cl"></div>`;
+  out.innerHTML=h;
+  const kp=$('#kps');if(kp)kp.onchange=()=>{PC=kp.value;savePF();runSearch()};
+  out.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{st.q=b.dataset.sg;const i=$('#q');if(i)i.value=st.q;runSearch()});
+  codeList($('#cl'),$('#cn'),o,30);return}
  out.innerHTML=h||'<div class="empty">نتیجه‌ای پیدا نشد.</div>'}
 function setType(t){st.type=t;vHome($('#v'))}
 function secRow(s,sn,ts){const i=S.indexOf(s);return `<button class="row" onclick="st.hl=st.q;go('book/s/${s.id}')"><span class="badge">${s.b||ICON.book}</span><span class="bd"><b>${esc(s.t)}</b><p>${sn||esc(strip(s.h).slice(0,100))}</p></span><span class="go">${ICON.chev}</span></button>`}
@@ -320,29 +360,38 @@ function readLesson(v,i){
  const qz=$('#qz');if(qz)qz.innerHTML=l.quiz.map((q,k)=>`<div class="qq"><b>${k+1}. ${q.q}</b>${q.o.map((o,j)=>`<button class="opt" data-k="${k}" data-j="${j}">${o}</button>`).join('')}<div class="qe" id="qe${k}">${q.e}</div></div>`).join('');
  if(qz)qz.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const k=+b.dataset.k,j=+b.dataset.j,q=l.quiz[k];const all=qz.querySelectorAll(`.opt[data-k="${k}"]`);if(all[0].dataset.done)return;all.forEach(x=>x.dataset.done=1);all[q.a].classList.add('ok');if(j!=q.a)b.classList.add('no');$('#qe'+k).style.display='block'}}
 /* ---------- TOOLS ---------- */
-let PF=ls.get('pf',null),PC=ls.get('pc',null);
-const PRE={'خصوصی ۱۴۰۵ (طبق مصوبه)':{kp:'1850000',kt:'5100000',ka:''},'ویزیت سرپایی خصوصی ۱۴۰۵':{kp:'1040000',kt:'4450000',ka:''},'دولتی (K حرفه‌ای را وارد کنید)':{kp:'',kt:'1140000',ka:''}};
-if(!PF||!Object.keys(PF).length)PF=JSON.parse(JSON.stringify(PRE));if(!PF[PC])PC=Object.keys(PF)[0];
-const savePF=()=>{ls.set('pf',PF);ls.set('pc',PC)};
-const KV=k=>+(PF[PC]||{})[k]||0;
+const PRE0={'خصوصی ۱۴۰۵':{kp:1850000,kt:5100000,ka:0},'ویزیت سرپایی خصوصی ۱۴۰۵':{kp:1040000,kt:4450000,ka:0},'دندانپزشکی خصوصی ۱۴۰۵':{kp:1150000,kt:3230000,ka:0}};
+let PRES=ls.get('kjp',null)||JSON.parse(JSON.stringify(PRE0)),KJ=ls.get('kjm',null),PF=ls.get('pf2',null),PC=ls.get('pc2','خصوصی ۱۴۰۵');
+if(!PF){PF={};const old=ls.get('pf',null);if(old)Object.keys(old).forEach(k=>{if(k.startsWith('خصوصی ۱۴۰۵ (')||k=='ویزیت سرپایی خصوصی ۱۴۰۵')return;PF[k.startsWith('دولتی')?'دولتی':k]=old[k]});ls.set('pf2',PF)}
+const allP=()=>Object.assign({},PRES,PF),isPre=n=>(n in PRES)&&!(n in PF);
+if(!allP()[PC])PC=Object.keys(PRES)[0];
+const savePF=()=>{ls.set('pf2',PF);ls.set('pc2',PC)};
+const KV=k=>+(allP()[PC]||{})[k]||0;
+function loadK(){if(!/^https?:/.test(location.protocol))return;fetch('k.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.profiles)return;PRES=j.profiles;KJ={u:j.updated||'',n:j.note||''};ls.set('kjp',PRES);ls.set('kjm',KJ);if(!allP()[PC])PC=Object.keys(PRES)[0];if(route.cur==''&&$('#res'))runSearch();if(route.cur=='tools'&&st.tool=='k')tK($('#tb'))}).catch(()=>{})}
 function toCalc(c){st.cc=c;go('tools/code')}
-function addB(c){if(!st.bk.includes(c))st.bk.push(c);ls.set('bk',st.bk);toast('کد '+c+' به فاکتور اضافه شد');if(route.cur=='tools'&&st.tool=='inv')vTools($('#v'),['tools','inv'])}
+function addB(c){if(!st.bk.includes(c))st.bk.push(c);ls.set('bk',st.bk);toast('کد '+c+' به فاکتور اضافه شد');updFab();if(route.cur=='tools'&&st.tool=='inv')vTools($('#v'),['tools','inv'])}
+function updFab(){const f=$('#fab');if(!f)return;const on=st.bk.length&&!(route.cur=='tools'&&st.tool=='inv');f.style.display=on?'flex':'none';f.firstChild.textContent='فاکتور ('+fa(st.bk.length)+' کد)'}
 function vTools(v,p){
  st.tool=p[1]||st.tool||'code';const T=[['code','محاسبه‌ی کد'],['inv','فاکتور جراحی'],['an','بیهوشی'],['k','ضرایب K']];
  let h=`<div class="seg">${T.map(t=>`<button class="${st.tool==t[0]?'on':''}" onclick="go('tools/${t[0]}')">${t[1]}</button>`).join('')}</div>`;
  v.innerHTML=h+`<div id="tb"></div>`;const b=$('#tb');
  ({code:tCode,inv:tInv,an:tAn,k:tK})[st.tool](b)}
-const kHint=()=>`<p class="mut">پروفایل فعال: <b>${esc(PC)}</b> — <a href="#/tools/k" style="color:var(--ac)">تغییر ضرایب</a></p>`;
+const kHint=()=>`<p class="mut">ضریب فعال: <b>${esc(PC)}</b> — <a href="#/tools/k" style="color:var(--ac)">تغییر</a></p>`;
 function tK(b){
- b.innerHTML=`<div class="card"><b>پروفایل ضرایب (K)</b><p class="mut">مبلغ = ارزش نسبی × K. ضرایب پیش‌فرض بر اساس مصوبه‌ی ۱۴۰۵ ثبت شده‌اند و سقف تعرفه‌اند؛ هر بخش (دولتی، خصوصی، خیریه…) را جدا ذخیره کنید و از ابلاغیه تطبیق دهید.</p>
- <div class="f"><select id="pf" class="in">${Object.keys(PF).map(k=>`<option ${k==PC?'selected':''}>${esc(k)}</option>`).join('')}</select></div>
- <div class="g3"><div class="f"><label>K حرفه‌ای (ریال)</label><input id="kp" type="text" inputmode="decimal" autocomplete="off" value="${PF[PC].kp||''}"></div><div class="f"><label>K فنی (ریال)</label><input id="kt" type="text" inputmode="decimal" autocomplete="off" value="${PF[PC].kt||''}"></div><div class="f"><label>K بیهوشی (ریال)</label><input id="ka" type="text" inputmode="decimal" autocomplete="off" value="${PF[PC].ka||''}"></div></div>
- <div class="g2"><div class="f"><input id="pn" placeholder="نام پروفایل جدید"></div><div style="display:flex;gap:8px;align-items:start"><button class="btn" id="pa" style="height:46px">افزودن</button><button class="btn g" id="pd" style="height:46px">حذف</button></div></div></div>
+ const A=allP(),pre=isPre(PC),cur=A[PC]||{},dis=pre?'disabled':'';
+ const opt=k=>`<option ${k==PC?'selected':''}>${esc(k)}</option>`;
+ b.innerHTML=`<div class="card"><b>ضریب‌های ریالی (K)</b><p class="mut">مبلغ هر خدمت = ارزش نسبی × K. یک پروفایل را انتخاب کنید؛ همه‌ی مبلغ‌های اپ با آن حساب می‌شود.</p>
+ <div class="f"><select id="pf" class="in"><optgroup label="آماده">${Object.keys(PRES).map(opt).join('')}</optgroup>${Object.keys(PF).length?`<optgroup label="پروفایل‌های من">${Object.keys(PF).map(opt).join('')}</optgroup>`:''}</select></div>
+ <div class="g3"><div class="f"><label>K حرفه‌ای</label><input id="kp" ${dis} type="text" inputmode="decimal" value="${cur.kp||''}"></div><div class="f"><label>K فنی</label><input id="kt" ${dis} type="text" inputmode="decimal" value="${cur.kt||''}"></div><div class="f"><label>K بیهوشی</label><input id="ka" ${dis} type="text" inputmode="decimal" value="${cur.ka||''}"></div></div>
+ ${pre?'<button class="btn g w" id="pc">ساخت پروفایل من از این (برای ویرایش)</button>':'<button class="btn g w" id="pd">حذف این پروفایل</button>'}
+ ${KJ&&KJ.u?`<p class="mut" style="margin-top:8px">ضرایب آماده: ${esc(KJ.u)} ${esc(KJ.n||'')}</p>`:''}</div>
+ <div class="card"><b>پروفایل تازه</b><p class="mut">برای بخش دولتی، خیریه یا هر ضریب دیگر، اسم بدهید و اعداد را بنویسید.</p><div class="g2"><input id="pn" class="in" placeholder="مثلاً دولتی"><button class="btn" id="pa" style="height:46px">افزودن</button></div></div>
  <div class="card"><b>ضرایب بخش خصوصی ۱۴۰۵ (سقف)</b><div class="tw"><table><tr><th>نوع</th><th>K حرفه‌ای</th><th>K فنی</th></tr><tr><td>همه‌ی خدمات به‌جز ویزیت</td><td>۱٬۸۵۰٬۰۰۰</td><td>۵٬۱۰۰٬۰۰۰</td></tr><tr><td>ویزیت سرپایی</td><td>۱٬۰۴۰٬۰۰۰</td><td>۴٬۴۵۰٬۰۰۰</td></tr><tr><td>دندانپزشکی</td><td>۱٬۱۵۰٬۰۰۰</td><td>۳٬۲۳۰٬۰۰۰</td></tr></table></div><p class="mut">K فنی بخش دولتی ۱٬۱۴۰٬۰۰۰، خیریه ۴٬۳۴۰٬۰۰۰ و آزمایشگاه دولتی ۱٬۶۳۰٬۰۰۰ ریال گزارش شده است. K حرفه‌ای دولتی و عمومی غیردولتی را از ابلاغیه بگیرید.</p></div>`;
- ['kp','kt','ka'].forEach(i=>$('#'+i).oninput=()=>{PF[PC][i]=nz($('#'+i).value).replace(/[^\d.]/g,'');savePF()});
+ if(!pre)['kp','kt','ka'].forEach(i=>$('#'+i).oninput=()=>{PF[PC][i]=nz($('#'+i).value).replace(/[^\d.]/g,'');savePF()});
  $('#pf').onchange=()=>{PC=$('#pf').value;savePF();tK(b)};
- $('#pa').onclick=()=>{const n=$('#pn').value.trim();if(!n||PF[n])return;PF[n]={kp:'',kt:'',ka:''};PC=n;savePF();tK(b)};
- $('#pd').onclick=()=>{if(Object.keys(PF).length<2)return;delete PF[PC];PC=Object.keys(PF)[0];savePF();tK(b)}}
+ const mk=(n,v)=>{n=n.trim();if(!n||allP()[n]){toast('این اسم قبلاً هست');return}PF[n]=Object.assign({kp:'',kt:'',ka:''},v||{});PC=n;savePF();tK(b)};
+ $('#pa').onclick=()=>mk($('#pn').value);
+ if(pre)$('#pc').onclick=()=>mk(PC+' (من)',cur);else $('#pd').onclick=()=>{delete PF[PC];PC=Object.keys(PRES)[0];savePF();tK(b)}}
 function tCode(b){
  b.innerHTML=`<div class="card">${kHint()}<div class="f"><label>کد ملی خدمت</label><input id="kc" type="text" inputmode="decimal" autocomplete="off" placeholder="مثلاً 100085" value="${st.cc||''}"></div>
  <label class="chk"><input type="checkbox" id="qor"> خدمت داخل اتاق عمل (کد تک‌ارزشی: ۴۰٪ جزء فنی)</label><button class="btn w" id="kb">محاسبه</button><div id="kr"></div></div>`;
@@ -355,42 +404,69 @@ function tCode(b){
   ${r[3]?`<div class="nt mut" style="margin-top:6px">${esc(r[3])}</div>`:''}${w.map(x=>'<p class="mut">⚠ '+x+'</p>').join('')}</div>`};
  $('#kb').onclick=run;$('#kc').oninput=()=>{if(nz($('#kc').value).length==6)run()};$('#qor').onchange=run;if(st.cc)run()}
 const PCT=[[1,.5,.25],[1,.8],[1,1],[1,.75,.25],[1,.8],[1]];
+const KW=(lv,t)=>`<div class="ck ${lv}"><span>${lv=='err'?'⛔':lv=='warn'?'⚠️':lv=='ok'?'✅':'ℹ️'}</span><span>${t}</span></div>`;
+function checkInv(rs,o){const w=[],mains=rs.filter(r=>!r[1].includes('+')),adds=rs.filter(r=>r[1].includes('+'));
+ if(adds.length&&!mains.length)w.push(['err','فقط کد ضمیمه (+) دارید. ضمیمه تنها گزارش نمی‌شود؛ خدمت اصلی را هم اضافه کنید.']);
+ const st2=rs.filter(r=>r[1].includes('*'));if(st2.length)w.push(['warn',`کد ${st2.map(r=>r[0]).join('، ')} غیرپوششی یا مشروط است؛ پوشش بیمه پایه را بررسی کنید.`]);
+ if(rs.some(r=>r[1].includes('#')))w.push(['warn','کد # (مثل ویزیت) ضریب ویژه دارد و اینجا با ضریب عادی حساب می‌شود؛ جدا محاسبه کنید.']);
+ const tx=rs.filter(r=>[r[4],r[5],r[6]].some(x=>typeof x!='number'));if(tx.length)w.push(['warn',`ارزش کد ${tx.map(r=>r[0]).join('، ')} متنی است و صفر حساب شد؛ شرح کد را ببینید.`]);
+ const lim=PCT[o.sch].length;if(mains.length>lim&&lim<3&&o.sch!=5)w.push(['warn',`این نوع احتساب برای ${fa(lim)} عمل است؛ عمل سوم به بعد هم با درصد آخر حساب شد.`]);
+ if(mains.length==1&&o.sch!=0&&o.sch!=5)w.push(['info','فقط یک عمل اصلی دارید؛ نوع احتساب چند عمل اثری ندارد.']);
+ if(o.c85&&o.c53)w.push(['info','کدهای ۸۵ و ۵۳ هر دو روشن‌اند و با هم جمع می‌شوند (+۵۰٪). شرط هر دو را در پرونده چک کنید.']);
+ if(mains.some(r=>nm(r[6])==0&&nm(r[5])>0&&+r[9]>=10&&+r[9]<=60)&&!o.or)w.push(['info','خدمت تک‌ارزشی جراحی دارید ولی «داخل اتاق عمل» روشن نیست. اگر در اتاق عمل انجام شده، ۴۰٪ جزء فنی اضافه می‌شود.']);
+ if(o.c63>0&&mains.some(r=>nm(r[5])==0))w.push(['info','کد ۶۳ فقط روی جزء حرفه‌ای اثر دارد.']);
+ if(!w.length&&rs.length)w.push(['ok','مشکلی پیدا نشد.']);return w}
 function tInv(b){
- b.innerHTML=`<div class="card">${kHint()}<b>فاکتور جراحی (چند عمل + تعدیلی‌ها)</b><p class="mut">از تب جستجو با دکمه‌ی «فاکتور +» کد اضافه کنید یا همین‌جا کد بنویسید.</p>
- <div class="g2"><input id="ic" type="text" inputmode="decimal" autocomplete="off" class="in" placeholder="کد خدمت"><button class="btn" id="ia" style="height:46px">افزودن</button></div><div id="bk" style="margin-top:10px"></div>
- <div class="f"><label>نوع احتساب چند عمل (کد ۵۱)</label><select id="sch" class="in"><option value="0">ناحیه/شکاف مشترک (۱۰۰٪، ۵۰٪، ۲۵٪)</option><option value="1">دو ناحیه، یک جراح (۱۰۰٪، ۸۰٪)</option><option value="2">دو ناحیه، دو جراح (۱۰۰٪، ۱۰۰٪)</option><option value="3">جراحی یک پا (۱۰۰٪، ۷۵٪، ۲۵٪)</option><option value="4">جراحی دو پا (۱۰۰٪، ۸۰٪)</option><option value="5">روزهای متفاوت بستری (۱۰۰٪ همه)</option></select></div>
- <label class="chk"><input type="checkbox" id="or"> داخل اتاق عمل (کدهای تک‌ارزشی: ۴۰٪ جزء فنی)</label>
+ b.innerHTML=`<div class="card">${kHint()}<b>فاکتور جراحی</b><p class="mut">کدها را از «جستجو» با دکمه‌ی «+ فاکتور» اضافه کنید یا کد را اینجا بنویسید. نتیجه خودکار حساب می‌شود.</p>
+ <div class="g2"><input id="ic" type="text" inputmode="numeric" autocomplete="off" class="in" placeholder="کد خدمت"><button class="btn" id="ia" style="height:46px">افزودن</button></div><div id="bk" style="margin-top:10px"></div>
+ <details class="dt" id="adv"><summary>تعدیل‌ها (اختیاری)</summary>
+ <div class="f" style="margin-top:8px"><label>چند عمل در یک جلسه (کد ۵۱)</label><select id="sch" class="in"><option value="0">ناحیه مشترک — ۱۰۰٪ ، ۵۰٪ ، ۲۵٪</option><option value="1">دو ناحیه، یک جراح — ۱۰۰٪ ، ۸۰٪</option><option value="2">دو ناحیه، دو جراح — ۱۰۰٪ ، ۱۰۰٪</option><option value="3">یک پا — ۱۰۰٪ ، ۷۵٪ ، ۲۵٪</option><option value="4">دو پا — ۱۰۰٪ ، ۸۰٪</option><option value="5">روزهای متفاوت بستری — ۱۰۰٪ همه</option></select></div>
+ <label class="chk"><input type="checkbox" id="or"> داخل اتاق عمل (۴۰٪ فنی برای تک‌ارزشی‌ها)</label>
  <label class="chk"><input type="checkbox" id="c85"> کد ۸۵: فناوری نیمه‌تهاجمی (+۲۰٪)</label>
  <label class="chk"><input type="checkbox" id="c53"> کد ۵۳: جراحی مجدد (+۳۰٪)</label>
- <div class="f"><select id="c63" class="in"><option value="0">کد ۶۳: ندارد</option><option value="0.6">کد ۶۳: شیرخوار تا ۳ سال تمام (+۶۰٪ حرفه‌ای)</option><option value="0.3">کد ۶۳: ۳ تا ۷ سال (+۳۰٪ حرفه‌ای)</option></select></div>
- <div class="g2"><button class="btn" id="bb">محاسبه‌ی فاکتور</button><button class="btn g" id="bx">خالی کردن</button></div><div id="br"></div></div>
- <p class="mut">فرض‌های محاسبه: تعدیل‌های ۸۵ و ۵۳ روی ارزش نهایی جمع می‌شوند؛ درصد کد ۵۱ روی جزء حرفه‌ای و فنی هر کد اعمال می‌شود؛ ۴۰٪ فنی روی جزء حرفه‌ای نهایی (بدون ۶۳) حساب می‌شود. برای موارد حساس با متن کتاب تطبیق دهید.</p>`;
- const draw=()=>{$('#bk').innerHTML=st.bk.length?'<div class="tw"><table><tr><th>کد</th><th>شرح</th><th>کل</th><th></th></tr>'+st.bk.map(c=>{const r=get(c);return r?`<tr><td>${c}${r[1].includes('+')?' (+)':''}</td><td>${esc(r[2].slice(0,60))}</td><td>${vf(r[4])}</td><td><button class="btn s" data-d="${c}">حذف</button></td></tr>`:''}).join('')+'</table></div>':'<p class="mut">فاکتور خالی است.</p>'};
- draw();
- $('#bk').onclick=e=>{const d=e.target.dataset.d;if(d){st.bk=st.bk.filter(x=>x!=d);ls.set('bk',st.bk);draw()}};
- $('#ia').onclick=()=>{const c=N('#ic');if(!get(c)){toast('کد پیدا نشد');return}if(!st.bk.includes(c))st.bk.push(c);ls.set('bk',st.bk);$('#ic').value='';draw()};
- $('#bx').onclick=()=>{st.bk=[];ls.set('bk',[]);draw();$('#br').innerHTML=''};
- $('#bb').onclick=()=>{const o=$('#br');const rs=st.bk.map(get).filter(Boolean);if(!rs.length){o.innerHTML='<div class="res">ابتدا کد اضافه کنید.</div>';return}
-  const sc=PCT[+$('#sch').value],main=rs.filter(r=>!r[1].includes('+')).sort((a,b)=>nm(b[4])-nm(a[4])),add=rs.filter(r=>r[1].includes('+'));
-  let P=0,T=0,L=[];main.forEach((r,i)=>{const k=sc[Math.min(i,sc.length-1)];P+=nm(r[5])*k;T+=nm(r[6])*k;L.push([r[0],k])});add.forEach(r=>{P+=nm(r[5]);T+=nm(r[6]);L.push([r[0],1])});
-  const f=1+($('#c85').checked?.2:0)+($('#c53').checked?.3:0);let P1=P*f,T1=T*f;if($('#or').checked&&T==0)T1=.4*P1;
-  const P2=P1*(1+ +$('#c63').value),as=.2*(P2+T1),kp=KV('kp'),kt=KV('kt');
+ <div class="f"><select id="c63" class="in"><option value="0">کد ۶۳: ندارد</option><option value="0.6">کد ۶۳: شیرخوار تا ۳ سال (+۶۰٪ حرفه‌ای)</option><option value="0.3">کد ۶۳: ۳ تا ۷ سال (+۳۰٪ حرفه‌ای)</option></select></div></details>
+ <div id="br"></div><button class="btn g w" id="bx" style="margin-top:10px">خالی کردن فاکتور</button></div>
+ <p class="mut">فرض‌ها: تعدیل‌های ۸۵ و ۵۳ جمع می‌شوند؛ درصد کد ۵۱ روی جزء حرفه‌ای و فنی هر کد اعمال می‌شود؛ ۴۰٪ فنی روی حرفه‌ای نهایی (بدون ۶۳) است. برای موارد حساس با متن کتاب تطبیق دهید.</p>`;
+ const saveB=()=>{ls.set('bk',st.bk);updFab()};
+ const calc=()=>{const o=$('#br'),rs=st.bk.map(get).filter(Boolean);if(!rs.length){o.innerHTML='';return}
+  const op={sch:+$('#sch').value,or:$('#or').checked,c85:$('#c85').checked,c53:$('#c53').checked,c63:+$('#c63').value};
+  const sc=PCT[op.sch],main=rs.filter(r=>!r[1].includes('+')).sort((a,b)=>nm(b[4])-nm(a[4])),add=rs.filter(r=>r[1].includes('+'));
+  let P=0,T=0;const L=[];main.forEach((r,i)=>{const k=sc[Math.min(i,sc.length-1)];P+=nm(r[5])*k;T+=nm(r[6])*k;L.push([r[0],k])});add.forEach(r=>{P+=nm(r[5]);T+=nm(r[6]);L.push([r[0],1])});
+  const f=1+(op.c85?.2:0)+(op.c53?.3:0);let P1=P*f,T1=T*f;if(op.or&&T==0)T1=.4*P1;
+  const P2=P1*(1+op.c63),as=.2*(P2+T1),kp=KV('kp'),kt=KV('kt');
   const ln=(a,u,m)=>`<tr><td>${a}</td><td>${fa(+u.toFixed(2))}</td><td>${m===null?'—':fa(Math.round(m))}</td></tr>`;
-  o.innerHTML=`<div class="res"><p class="mut">درصدها: ${L.map(x=>x[0]+' ← '+fa(x[1]*100)+'٪').join('، ')}</p><div class="big">${kp||kt?fa(Math.round(P2*kp+T1*kt))+' ریال':fa(+(P2+T1).toFixed(2))+' واحد'}</div><div class="tw"><table><tr><th>جزء</th><th>واحد نهایی</th><th>ریال</th></tr>${ln('حرفه‌ای',P2,kp?P2*kp:null)}${ln('فنی',T1,kt?T1*kt:null)}${ln('کمک‌جراح (کد ۸۰، ۲۰٪، جدا)',as,null)}</table></div><p class="mut">شرط‌های کد ۸۰ (رزیدنت سال ۳ و بالاتر یا متخصص مرتبط) را چک کنید.</p></div>`}}
+  const tot=Math.round(P2*kp+T1*kt),W=checkInv(rs,op);
+  o.innerHTML=`<div class="res"><div class="mut">جمع فاکتور</div><div class="big">${kp||kt?fa(tot)+' ریال':fa(+(P2+T1).toFixed(2))+' واحد'}</div>${kp||kt?`<div class="mut">≈ ${fa(Math.round(tot/10))} تومان</div>`:'<div class="mut">ضریب K را انتخاب کنید.</div>'}</div>
+  <div class="sec-t" style="margin-top:12px">بررسی خودکار</div>${W.map(x=>KW(x[0],x[1])).join('')}
+  <details class="dt"><summary>ریز محاسبه</summary><p class="mut">درصدها: ${L.map(x=>x[0]+' ← '+fa(x[1]*100)+'٪').join('، ')}</p><div class="tw"><table><tr><th>جزء</th><th>واحد نهایی</th><th>ریال</th></tr>${ln('حرفه‌ای',P2,kp?P2*kp:null)}${ln('فنی',T1,kt?T1*kt:null)}${ln('کمک‌جراح (کد ۸۰، ۲۰٪، جدا)',as,null)}</table></div><p class="mut">شرط‌های کد ۸۰ (رزیدنت سال ۳ و بالاتر یا متخصص مرتبط) را چک کنید.</p></details>`};
+ const draw=()=>{$('#bk').innerHTML=st.bk.length?'<div class="tw"><table><tr><th>کد</th><th>شرح</th><th></th></tr>'+st.bk.map(c=>{const r=get(c);return r?`<tr><td>${c}${r[1].includes('+')?' (+)':''}</td><td>${esc(r[2].slice(0,55))}</td><td><button class="btn s" data-d="${c}">حذف</button></td></tr>`:''}).join('')+'</table></div>':'<p class="mut">فاکتور خالی است.</p>';calc()};
+ draw();
+ $('#bk').onclick=e=>{const d=e.target.dataset.d;if(d){st.bk=st.bk.filter(x=>x!=d);saveB();draw()}};
+ const add=()=>{const c=N('#ic');if(!get(c)){toast('کد پیدا نشد');return}if(!st.bk.includes(c))st.bk.push(c);saveB();$('#ic').value='';draw()};
+ $('#ia').onclick=add;$('#ic').onkeydown=e=>{if(e.key=='Enter')add()};
+ ['sch','or','c85','c53','c63'].forEach(i=>$('#'+i).onchange=calc);
+ $('#bx').onclick=()=>{st.bk=[];saveB();draw()}}
 const MD=[[32,1,'وضعیت قرارگیری بیمار'],[33,5,'هیپوترمی (بالای ۳۰ درجه)'],[34,10,'جریان خون برون‌پیکری'],[35,2,'مخاطره'],[36,3,'اورژانس'],[37,2,'سن ۷۰ سال و بیشتر'],[38,3,'هیپوتانسیون کنترل‌شده']];
 function tAn(b){
- b.innerHTML=`<div class="card">${kHint()}<b>ارزش تام بیهوشی</b><div class="f" style="margin-top:8px"><label>کد ملی خدمت</label><input id="ac" type="text" inputmode="decimal" autocomplete="off" placeholder="کد عمل"></div>
- <div class="g2"><div class="f"><label>مدت بیهوشی (دقیقه)</label><input id="am" type="text" inputmode="decimal" autocomplete="off"></div><div class="f"><label>مدت جراحی برای ریکاوری (دقیقه)</label><input id="as" type="text" inputmode="decimal" autocomplete="off"></div></div>
- ${MD.map(m=>`<label class="chk"><input type="checkbox" class="md" value="${m[1]}"> کد ${fa(m[0])}: ${m[2]} (+${fa(m[1])})</label>`).join('')}
- <label class="chk"><input type="checkbox" id="rc"> کد ۳۹: ریکاوری (بیش از ۳۰ دقیقه اقامت)</label><label class="chk"><input type="checkbox" id="sb"> Stand-by یا IV-Sedation (فقط پایه و زمان)</label><button class="btn w" id="ab">محاسبه</button><div id="ar"></div></div>`;
+ b.innerHTML=`<div class="card">${kHint()}<b>ارزش تام بیهوشی</b><div class="f" style="margin-top:8px"><label>کد ملی خدمت (عمل جراحی)</label><input id="ac" type="text" inputmode="numeric" autocomplete="off" placeholder="کد عمل"></div>
+ <div class="g2"><div class="f"><label>مدت بیهوشی (دقیقه)</label><input id="am" type="text" inputmode="numeric" autocomplete="off"></div><div class="f"><label>مدت جراحی (دقیقه، برای ریکاوری)</label><input id="as" type="text" inputmode="numeric" autocomplete="off"></div></div>
+ <details class="dt"><summary>تعدیل‌ها (اختیاری)</summary>${MD.map(m=>`<label class="chk"><input type="checkbox" class="md" value="${m[1]}"> کد ${fa(m[0])}: ${m[2]} (+${fa(m[1])})</label>`).join('')}
+ <label class="chk"><input type="checkbox" id="rc"> کد ۳۹: ریکاوری (اقامت بیش از ۳۰ دقیقه)</label><label class="chk"><input type="checkbox" id="sb"> Stand-by یا IV-Sedation (فقط پایه و زمان)</label></details>
+ <button class="btn w" id="ab" style="margin-top:10px">محاسبه</button><div id="ar"></div></div>`;
  $('#ab').onclick=()=>{const o=$('#ar'),r=get(N('#ac'));if(!r){o.innerHTML='<div class="res">کد پیدا نشد.</div>';return}
-  const sb=$('#sb').checked,m=N('#am'),tu=Math.floor(m/5)+(m%5>=3?1:0);let a=r[7];
+  const sb=$('#sb').checked,m=N('#am'),tu=Math.floor(m/5)+(m%5>=3?1:0),a=r[7],W=[];
   if(typeof a=='string'){o.innerHTML=`<div class="res">برای این کد در کتاب نوشته شده: <b>${esc(a)}</b>. شرح کد را بررسی کنید.</div>`;return}
-  const base=a>0?a:4,note=a>0?'':' (پایه صفر/درج‌نشده ← طبق کد ۳۱ برابر ۴؛ تعدیل‌کننده‌ها و ریکاوری قابل اضافه نیست)';
-  const free=a>0&&!sb;let mods=0;if(free)document.querySelectorAll('.md:checked').forEach(c=>mods+=+c.value);
+  const base=a>0?a:4,note=a>0?'':' (پایه صفر/درج‌نشده ← طبق کد ۳۱ برابر ۴)';
+  const free=a>0&&!sb;let mods=0,nm2=0;document.querySelectorAll('.md:checked').forEach(c=>{nm2++;if(free)mods+=+c.value});
   const sm=N('#as');let rec=0;if(free&&$('#rc').checked)rec=Math.min(4,Math.floor(sm/60)+(sm%60>=30?1:0));
+  if(!m)W.push(['warn','مدت بیهوشی را وارد کنید؛ فعلاً واحد زمان صفر حساب شد.']);
+  if(a<=0)W.push(['info','پایه‌ی این کد صفر یا درج‌نشده است؛ تعدیل‌کننده و ریکاوری اضافه نمی‌شود.']);
+  if(sb&&(nm2||$('#rc').checked))W.push(['info','با Stand-by یا IV-Sedation تعدیل‌کننده و ریکاوری اضافه نمی‌شود.']);
+  if(free&&$('#rc').checked&&!sm)W.push(['warn','برای ریکاوری، مدت جراحی را وارد کنید.']);
+  if(m&&m<5)W.push(['info','مدت بیهوشی خیلی کم است؛ زمان از ۱۵ دقیقه قبل از شروع تا ۱۵ دقیقه بعد از پایان عمل است.']);
+  if(!W.length)W.push(['ok','مشکلی پیدا نشد.']);
   const tot=base+mods+tu+rec,ka=KV('ka');
-  o.innerHTML=`<div class="res"><b>${r[0]}</b> — ${esc(r[2])}<div class="big">${fa(tot)} واحد${ka?' ≈ '+fa(Math.round(tot*ka))+' ریال':''}</div><div class="tw"><table><tr><th>بخش</th><th>واحد</th></tr><tr><td>پایه${note}</td><td>${fa(base)}</td></tr><tr><td>تعدیل‌کننده‌ها (۳۲ تا ۳۸)</td><td>${fa(mods)}</td></tr><tr><td>زمان (هر ۵ دقیقه ۱؛ ۳ دقیقه یا بیشتر = ۵)</td><td>${fa(tu)}</td></tr><tr><td>ریکاوری (۳۹)</td><td>${fa(rec)}</td></tr></table></div><p class="mut">زمان از ۱۵ دقیقه قبل از شروع تا ۱۵ دقیقه بعد از پایان عمل است. بیش از دو بیمار هم‌زمان ممنوع است (کد ۴۴).</p></div>`}}
+  o.innerHTML=`<div class="res"><b>${r[0]}</b> — ${esc(r[2])}<div class="big">${fa(tot)} واحد${ka?' ≈ '+fa(Math.round(tot*ka))+' ریال':''}</div></div><div class="sec-t" style="margin-top:12px">بررسی خودکار</div>${W.map(x=>KW(x[0],x[1])).join('')}<details class="dt"><summary>ریز محاسبه</summary><div class="tw"><table><tr><th>بخش</th><th>واحد</th></tr><tr><td>پایه${note}</td><td>${fa(base)}</td></tr><tr><td>تعدیل‌کننده‌ها (۳۲ تا ۳۸)</td><td>${fa(mods)}</td></tr><tr><td>زمان (هر ۵ دقیقه ۱؛ ۳ دقیقه یا بیشتر = ۵)</td><td>${fa(tu)}</td></tr><tr><td>ریکاوری (۳۹)</td><td>${fa(rec)}</td></tr></table></div><p class="mut">بیش از دو بیمار هم‌زمان ممنوع است (کد ۴۴).</p></details>`}}
 /* ---------- PWA ---------- */
 let DP=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -402,6 +478,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;insShow()});
 addEventListener('appinstalled',()=>{DP=null;const e=$('#ins');if(e)e.classList.remove('on')});
 {const o=vHome;vHome=function(v){o(v);insShow();const q=$('#q');if(q)q.onkeydown=e=>{if(e.key=='Enter')q.blur()}}}
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0){let had=!!navigator.serviceWorker.controller,rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;location.reload()}});navigator.serviceWorker.register('sw.js').catch(()=>{})}
+loadK();
 route(false);
 </script>
 </body>
